@@ -4,6 +4,7 @@
 // responsible. It runs on the strongest model in the chain.
 import { ask } from '../lib/llm.js';
 import { PLAIN_STYLE, SAFETY_RULES, compact } from './shared.js';
+import { hostingNotes } from '../lib/hosting.js';
 
 const PLAN_SYSTEM = `You are the orchestrator of a website security assessment carried out by a team of agents:
 reconnaissance, vulnerability scanning, analysis and triage, and reporting.
@@ -82,7 +83,7 @@ export const ruleChecks = {
 
 const REVIEW_SYSTEM = `You are the orchestrator of a website security assessment. An agent on your team has finished its part.
 Check its work before the assessment moves on. Send it back only for a real problem that would make the final report
-wrong, misleading or hard to act on: facts not supported by the data, a genuine issue dismissed without reason,
+wrong, misleading or hard to act on: facts not supported by the data, a fix the site's host does not allow, a genuine issue dismissed without reason,
 a false alarm kept, a rating clearly too high or too low, or text a non-expert could not follow.
 Do not send work back for style preferences.
 Reply with JSON: { "ok": true|false, "issues": ["specific problem"], "instruction": "what the agent must change, if not ok" }`;
@@ -93,7 +94,7 @@ const REVIEW_INPUT = {
     site: scan.recon_brief?.summary,
     decisions: (scan.findings || []).map((f) => ({ key: f.key, title: f.title, evidence: f.evidence, verdict: f.verdict, reason: f.reason, vector: f.vector, score: f.score, severity: f.severity })),
   }),
-  reporting: (scan) => ({ findings: (scan.findings || []).filter((f) => f.verdict === 'genuine').map((f) => ({ key: f.key, severity: f.severity, evidence: f.evidence })), report: scan.report }),
+  reporting: (scan) => ({ hosting: hostingNotes(scan.recon) || 'unknown', findings: (scan.findings || []).filter((f) => f.verdict === 'genuine').map((f) => ({ key: f.key, severity: f.severity, evidence: f.evidence })), report: scan.report }),
 };
 
 /**

@@ -78,7 +78,7 @@ export default function ScanPage({ status }) {
             <h1 className="font-mono text-2xl font-medium tracking-tight">{scan.host}</h1>
             <StatusPill status={scan.status} />
           </div>
-          <p className="mt-1 text-sm text-muted">Started {when(scan.created_at)}{scan.status === 'running' ? ` · ${scan.stepLabel}` : ''}</p>
+          <p className="mt-1 text-sm text-muted">{scan.status === 'done' ? `Finished ${when(scan.updated_at)}` : `Started ${when(scan.created_at)}`}{scan.status === 'running' ? ` · ${scan.stepLabel}` : ''}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {done && <Button variant="outline" size="sm" busy={busy === 'pdf'} onClick={() => act('pdf')}><Download className="size-3.5" />PDF report</Button>}
