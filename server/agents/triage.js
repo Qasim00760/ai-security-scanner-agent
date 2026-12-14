@@ -44,7 +44,9 @@ export function buildCandidates(scan) {
 
   for (const n of nuclei) {
     const tags = n.tags.map((t) => String(t).trim());
-    if (tags.includes('tech') && ['info', 'unknown'].includes(n.toolSeverity)) {
+    // Informational fingerprints (software in use, TLS version, certificate issuer) are facts about the
+    // site, not issues, so they go to the technology list instead of triage.
+    if ((tags.includes('tech') || n.type === 'ssl') && ['info', 'unknown'].includes(n.toolSeverity)) {
       technologies.push({ name: n.matcher ? `${n.title}: ${n.matcher}` : n.title, extracted: n.extracted });
       continue;
     }
