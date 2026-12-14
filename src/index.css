@@ -1,0 +1,37 @@
+@import "tailwindcss";
+@import "@fontsource/public-sans/400.css";
+@import "@fontsource/public-sans/500.css";
+@import "@fontsource/public-sans/600.css";
+@import "@fontsource/public-sans/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+
+@theme {
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-ink: #0b1220;
+  --color-ink-2: #1e293b;
+  --color-paper: #f7f6f2;
+  --color-panel: #ffffff;
+  --color-line: #e3e1d9;
+  --color-muted: #5b6474;
+  --color-teal: #0f766e;
+  --color-teal-soft: #e3f2ef;
+  --color-sev-critical: #7f1d1d;
+  --color-sev-high: #c2410c;
+  --color-sev-medium: #b45309;
+  --color-sev-low: #1d4ed8;
+  --color-sev-info: #475569;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  font-family: var(--font-sans);
+}
+::selection {
+  background: #99f6e4;
+}

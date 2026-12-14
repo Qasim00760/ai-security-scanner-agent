@@ -1,0 +1,41 @@
+{
+  "name": "ai-security-scanner-agent",
+  "version": "1.0.0",
+  "description": "A team of AI agents that checks a website you are authorized to test for known security issues and writes a clear report on how to fix them.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node --watch --env-file-if-exists=.env server/index.js",
+    "dev:web": "vite",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "test": "node --test server/tests/*.test.js"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@google/genai": "^3.9.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "@vercel/sandbox": "^5.3.1",
+    "express": "^5.3.0",
+    "groq-sdk": "^1.6.0",
+    "jsonrepair": "^3.15.0",
+    "pdfkit": "^0.21.0",
+    "simple-wappalyzer": "^2.0.4"
+  },
+  "devDependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/public-sans": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.2"
+  }
+}
