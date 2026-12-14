@@ -20,7 +20,7 @@ Reply with JSON:
 
 export async function plan(scan) {
   const user = `Verified site: ${scan.url}
-Verified by: ${scan.authorization?.method === 'dns' ? 'DNS TXT record' : 'verification file on the site'} at ${scan.authorization?.at}
+Verified by: ${scan.auth_proof?.method === 'dns' ? 'DNS TXT record' : 'verification file on the site'} at ${scan.auth_proof?.at}
 Request rate limit: ${scan.settings?.rateLimit} requests per second.`;
   const { data, model } = await ask({ role: 'orchestrator', task: 'plan assessment', system: PLAN_SYSTEM, user });
   return {

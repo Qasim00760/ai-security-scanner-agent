@@ -11,7 +11,7 @@ export default function ScopeData({ scan }) {
   const r = scan.recon || {};
   const b = scan.recon_brief || {};
   const job = scan.scan_job || {};
-  const auth = scan.authorization || {};
+  const auth = scan.auth_proof || {};
   return (
     <div className="space-y-6">
       <Card className="px-6 py-3">

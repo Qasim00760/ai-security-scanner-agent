@@ -27,7 +27,7 @@ create table if not exists ss_scans (
   visitor text,
   status text not null default 'running',
   step text not null default 'authorize',
-  authorization jsonb,
+  auth_proof jsonb,
   plan jsonb,
   recon jsonb,
   recon_brief jsonb,

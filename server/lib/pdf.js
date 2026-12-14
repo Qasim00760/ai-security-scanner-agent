@@ -78,7 +78,7 @@ export function reportPdf(scan) {
 
   doc.addPage();
   heading('How this assessment was done', 14);
-  const auth = scan.authorization || {};
+  const auth = scan.auth_proof || {};
   para(`Authorization: ${auth.method === 'dns' ? 'DNS TXT record' : 'verification file on the site'}, confirmed again at ${auth.at || 'scan start'}.`);
   para(`Scope: ${scan.host} only. ${scan.plan?.scope || ''}`);
   para(`Checks run: ${(scan.checks?.groups || []).map((g) => g.name).join(', ')}.`);

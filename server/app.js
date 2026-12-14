@@ -259,7 +259,7 @@ app.get(
       host: scan.host,
       url: scan.url,
       created_at: scan.created_at,
-      authorization: scan.authorization,
+      authorization: scan.auth_proof,
       scanner: { command: scan.scan_job?.command, version: scan.scan_job?.version, where: scan.scan_job?.where, exitCode: scan.scan_job?.exitCode },
       reconnaissance: scan.recon,
       built_in_checks: scan.raw?.baseline || [],

@@ -75,7 +75,7 @@ const steps = {
     }
     return {
       step: 'plan',
-      authorization: { confirmed: true, method: check.method, at: check.at, detail: check.detail },
+      auth_proof: { confirmed: true, method: check.method, at: check.at, detail: check.detail },
       events: withEvents(scan, event('authorization', `Confirmed again just now: ${check.detail}`, 'ok'), event('orchestrator', 'Authorization confirmed. Planning the assessment.')),
     };
   },
@@ -276,7 +276,7 @@ export async function advance(id) {
   try {
     if (!scan || scan.status !== 'running') return scan;
     // The orchestrator's gate: no agent that contacts the target runs without confirmed authorization.
-    if (TOUCHES_TARGET.has(scan.step) && !scan.authorization?.confirmed) {
+    if (TOUCHES_TARGET.has(scan.step) && !scan.auth_proof?.confirmed) {
       return await scans.update(id, { status: 'blocked', error: 'Authorization was not confirmed, so the assessment was stopped.', events: withEvents(scan, event('orchestrator', 'Refused to continue without confirmed authorization.', 'stop')) });
     }
     const patch = await steps[scan.step](scan);

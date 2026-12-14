@@ -145,7 +145,7 @@ test('the full assessment runs from a link to a finished report', async () => {
   let scan = started.body;
   for (let i = 0; i < 20 && scan.status === 'running'; i += 1) scan = (await call('POST', `/scans/${scan.id}/advance`)).body;
   assert.equal(scan.status, 'done', JSON.stringify(scan.events?.slice(-3)));
-  assert.equal(scan.authorization.confirmed, true);
+  assert.equal(scan.auth_proof.confirmed, true);
 
   // The scanning agent's choice was checked by code: unknown groups and undetected tech dropped.
   const groups = scan.checks.groups.map((g) => g.id);
