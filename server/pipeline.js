@@ -124,6 +124,8 @@ const steps = {
 
   async prepare(scan) {
     const run = runner();
+    // After a failed start, wait a little before the next try instead of retrying at once.
+    if (scan.scan_job?.retryAt && scan.scan_job.retryAt > new Date().toISOString()) return {};
     const attempts = (scan.scan_job?.attempts || 0) + 1;
     try {
       const info = await run.prepare(scan);
@@ -135,7 +137,7 @@ const steps = {
         events: withEvents(scan, event('scanning', `Nuclei ${info.version.replace(/^version:?\s*/i, '')} started in ${info.where}, limited to ${scan.host} at ${config.scanner.rateLimit} requests per second.`)),
       };
     } catch (err) {
-      if (attempts < 3) return { scan_job: { attempts, lastError: err.message }, events: withEvents(scan, event('scanning', `Could not start Nuclei (try ${attempts} of 3): ${err.message}`, 'warn')) };
+      if (attempts < 3) return { scan_job: { attempts, lastError: err.message, retryAt: new Date(Date.now() + 30_000).toISOString() }, events: withEvents(scan, event('scanning', `Could not start Nuclei (try ${attempts} of 3): ${err.message}`, 'warn')) };
       // The orchestrator decides: the built-in checks still run, and the report says plainly what did not.
       return {
         step: 'triage',

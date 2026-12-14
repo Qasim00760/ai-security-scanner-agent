@@ -8,7 +8,7 @@ import { commandLine, lastProgress } from './shell.js';
 
 // The scan folder sits inside the sandbox's own working directory, which depends on the image.
 const dirOf = (sbx) => `${(sbx.cwd || '/vercel/sandbox').replace(/\/$/, '')}/scan`;
-const PRIVATE_CIDRS = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '127.0.0.0/8', '169.254.0.0/16', '100.64.0.0/10', 'fc00::/7', 'fe80::/10'];
+const PRIVATE_CIDRS = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '127.0.0.0/8', '169.254.0.0/16', '100.64.0.0/10'];
 
 function credentials() {
   // On Vercel the SDK signs in with the project's OIDC token by itself.

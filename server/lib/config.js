@@ -74,7 +74,7 @@ const config = {
   allowPrivateTargets: env.ALLOW_PRIVATE_TARGETS === '1' && !env.VERCEL,
 
   limits: {
-    scansPerVisitorPerDay: num(env.DAILY_SCANS_PER_VISITOR, 3),
+    scansPerVisitorPerDay: num(env.DAILY_SCANS_PER_VISITOR, 5),
     scansPerDay: num(env.DAILY_SCANS_TOTAL, 20),
     verifyAttemptsPerHour: num(env.VERIFY_ATTEMPTS_PER_HOUR, 20),
     reviewRounds: num(env.MAX_REVIEW_ROUNDS, 1),
