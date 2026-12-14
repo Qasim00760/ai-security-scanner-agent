@@ -2,6 +2,12 @@
 
 A team of six AI agents that checks a website you are authorized to test for known security issues and writes a clear report on how to fix them. It never scans until ownership is proved with a DNS record or a file, and it only detects and reports; it never exploits anything.
 
+## Live Demo
+
+[ai-security-scanner-agent.vercel.app](https://ai-security-scanner-agent.vercel.app/)
+
+Anyone can open the demo and read the sample reports. To run a new assessment you first prove that you control the site, so the demo cannot be pointed at someone else's website.
+
 ## How it works
 
 1. **Authorization agent:** gives you a one-time code to publish as a DNS TXT record or as a file at `/.well-known/ai-security-scanner-verification.txt`, then looks it up itself. If the code is not found, nothing else runs. The code is checked again at the start of every assessment.
@@ -52,3 +58,30 @@ To scan from your own computer, install [Nuclei](https://docs.projectdiscovery.i
 | `ADMIN_PASSWORD` | Owner sign-in: full list, sample reports, no daily limit |
 | `SCAN_RUNNER` | `sandbox` (default on Vercel) or `local` |
 | `SCAN_RATE_LIMIT`, `SCAN_MAX_MINUTES` | Requests per second and time limit for Nuclei |
+
+## Screenshots
+
+Home page with the six agents and the three steps.
+
+![Home page](docs/screenshots/home.png)
+
+Proving control of the site. Nothing else runs until the authorization agent finds this code on the site or in its DNS.
+
+![Verification](docs/screenshots/verify.png)
+
+Agent activity during an assessment, including the orchestrator's reviews.
+
+![Agent activity](docs/screenshots/activity.png)
+
+The finished report: summary, counts by severity and what to fix first.
+
+![Report summary](docs/screenshots/report.png)
+
+One finding with its CVSS rating, the evidence and how to fix it on the site's own host.
+
+![Finding detail](docs/screenshots/finding.png)
+
+## Tools Document
+
+[docs/tools.md](docs/tools.md) lists the tools each agent uses and why they were chosen.
+
