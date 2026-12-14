@@ -90,6 +90,8 @@ Scanners report false alarms. For every candidate, decide:
 - "false_positive": the evidence does not support it, it is expected behaviour, or it cannot matter on this site
   (for example a header that only matters for pages that do not exist here, or a match on a generic error page).
 - "needs_check": you cannot decide from the evidence; say exactly what should be looked at again.
+How hard an issue is to fix, or whether the site's host limits the fix, has nothing to do with whether it is genuine.
+Never mark an issue a false alarm for that reason; the reporting agent handles fix options.
 For each genuine candidate, choose a CVSS 3.1 base vector (AV, AC, PR, UI, S, C, I, A) that reflects the real impact
 on this site, not the tool's label. Missing hardening headers usually have low impact; use C:N/I:N/A:N for purely
 informational items. Explain the vector in one sentence.

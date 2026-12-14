@@ -85,7 +85,8 @@ const REVIEW_SYSTEM = `You are the orchestrator of a website security assessment
 Check its work before the assessment moves on. Send it back only for a real problem that would make the final report
 wrong, misleading or hard to act on: facts not supported by the data, a fix the site's host does not allow, a genuine issue dismissed without reason,
 a false alarm kept, a rating clearly too high or too low, or text a non-expert could not follow.
-Do not send work back for style preferences.
+Do not send work back for style preferences. Never ask for a genuine issue to be dismissed because it is hard to fix or
+the host limits the fix; that belongs in the report's fix advice, not in triage.
 Reply with JSON: { "ok": true|false, "issues": ["specific problem"], "instruction": "what the agent must change, if not ok" }`;
 
 const REVIEW_INPUT = {

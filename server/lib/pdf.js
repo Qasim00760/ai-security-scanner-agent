@@ -84,7 +84,7 @@ export function reportPdf(scan) {
   para(`Checks run: ${(scan.checks?.groups || []).map((g) => g.name).join(', ')}.`);
   if (scan.checks?.skipped?.length) para(`Checks skipped: ${scan.checks.skipped.map((g) => `${g.name} (${g.reason})`).join('; ')}.`);
   const job = scan.scan_job || {};
-  para(job.failed ? `Nuclei could not run (${job.lastError}); only the built-in header, cookie, TLS and DNS checks ran.` : `Scanner: Nuclei ${String(job.version || '').replace(/^version:?\s*/i, '')} with community templates, run in ${job.where || 'a sandbox'}, limited to the verified host.`);
+  para(job.failed ? `Nuclei could not run (${job.lastError}); only the built-in header, cookie, TLS and DNS checks ran.` : job.unreachable ? 'Nuclei ran but could not reach the site, so its checks did not count; the findings come from the built-in header, cookie, TLS and DNS checks.' : `Scanner: Nuclei ${String(job.version || '').replace(/^version:?\s*/i, '')} with community templates, run in ${job.where || 'a sandbox'}, limited to the verified host.`);
   para('Built-in checks: security headers, cookies, TLS certificate and protocols, SPF, DMARC and CAA records, following the OWASP Secure Headers Project and Mozilla Server Side TLS guidance.');
   para('Never run: templates tagged as intrusive, denial of service, fuzzing, brute force, default logins, injection, traversal, or any check that needs an outside callback server.');
 

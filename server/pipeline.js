@@ -133,7 +133,7 @@ const steps = {
       const job = await run.start(scan, args);
       return {
         step: 'scan',
-        scan_job: { ...info, ...job, attempts, runner: run.name, command: ['nuclei', ...args].join(' ') },
+        scan_job: { ...info, ...job, attempts, runner: run.name, args, command: ['nuclei', ...args].join(' ') },
         events: withEvents(scan, event('scanning', `Nuclei ${info.version.replace(/^version:?\s*/i, '')} started in ${info.where}, limited to ${scan.host} at ${config.scanner.rateLimit} requests per second.`)),
       };
     } catch (err) {
@@ -159,13 +159,26 @@ const steps = {
     const text = await run.results(scan);
     const lines = text.split('\n').filter(Boolean).length;
     const timedOut = !state.done;
+    const progress = state.progress || job.progress || null;
+    // The orchestrator checks the scan itself: zero results means nothing only if the requests got through.
+    const failedShare = progress && progress.requests ? progress.errors / progress.requests : 0;
+    const unreachable = !lines && (state.exitCode !== 0 || failedShare > 0.5);
+    if (unreachable && (job.reruns || 0) < 1) {
+      const args = job.args || [];
+      const restarted = await run.start(scan, args);
+      return {
+        scan_job: { ...job, ...restarted, reruns: (job.reruns || 0) + 1, progress: null, lastLog: state.log },
+        events: withEvents(scan, event('orchestrator', `Nuclei finished without reaching the site (${progress ? `${progress.errors} of ${progress.requests} requests failed` : `exit code ${state.exitCode}`}). Running it once more.`, 'sendback')),
+      };
+    }
     return {
       step: 'triage',
-      scan_job: { ...job, progress: state.progress || job.progress || null, finishedAt: new Date().toISOString(), exitCode: state.exitCode, timedOut },
+      scan_job: { ...job, progress, finishedAt: new Date().toISOString(), exitCode: state.exitCode, timedOut, unreachable, lastLog: state.log },
       raw: { nuclei: text.slice(0, MAX_RAW), baseline: scanning.baselineChecks(scan) },
       events: withEvents(
         scan,
-        event('scanning', `${timedOut ? `Scan stopped at the ${config.scanner.maxMinutes} minute limit` : 'Scan finished'}: Nuclei reported ${lines} result${lines === 1 ? '' : 's'}.`),
+        event('scanning', `${timedOut ? `Scan stopped at the ${config.scanner.maxMinutes} minute limit` : 'Scan finished'}: Nuclei sent ${progress?.requests ?? 'an unknown number of'} requests${progress?.errors ? ` (${progress.errors} failed)` : ''} and reported ${plural(lines, 'result')}.`),
+        ...(unreachable ? [event('orchestrator', 'Nuclei still could not reach the site, so the report will rely on the built-in checks and say so.', 'warn')] : []),
         event('orchestrator', 'Scan results collected. Starting the analysis and triage agent.'),
       ),
     };

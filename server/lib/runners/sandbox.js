@@ -54,6 +54,8 @@ if [ ! -x ./nuclei ]; then
 fi
 ./nuclei -version 2>&1 | grep -io 'version.*' | head -1
 ./nuclei -ut -silent >/dev/null 2>&1 || ./nuclei -ut >/dev/null 2>&1 || true
+# Nuclei asks public DNS servers directly by default; the firewall only allows the sandbox's own resolver.
+awk '/^nameserver/{print $2}' /etc/resolv.conf > ${DIR}/resolvers.txt
 ls -d ${DIR}/nuclei-templates >/dev/null 2>&1 && echo templates-ok`;
 
 export const sandboxRunner = {
@@ -73,10 +75,12 @@ export const sandboxRunner = {
     await sbx.updateNetworkPolicy({ allow: [scan.host], subnets: { deny: PRIVATE_CIDRS } });
     const DIR = dirOf(sbx);
     await sh(sbx, `cd ${DIR} && rm -f out.jsonl stats.log exit.code nuclei.log`, 20_000);
+    const hasResolvers = (await sbx.readFileToBuffer({ path: `${DIR}/resolvers.txt` }).catch(() => null))?.toString().trim();
+    const resolverArgs = hasResolvers ? ['-r', 'resolvers.txt', '-sr'] : ['-sr'];
     // Detached: the scan keeps running after this request ends, and later requests read its files.
     const cmd = await sbx.runCommand({
       cmd: 'sh',
-      args: ['-c', `${commandLine('./nuclei', args)} > nuclei.log 2> stats.log; echo $? > exit.code`],
+      args: ['-c', `${commandLine('./nuclei', [...args, ...resolverArgs])} > nuclei.log 2> stats.log; echo $? > exit.code`],
       cwd: DIR,
       env: { HOME: DIR },
       detached: true,
@@ -90,7 +94,8 @@ export const sandboxRunner = {
     const read = async (f) => (await sbx.readFileToBuffer({ path: `${DIR}/${f}` }).catch(() => null))?.toString('utf8') ?? null;
     const exit = await read('exit.code');
     const stats = await read('stats.log');
-    return { done: exit !== null, exitCode: exit === null ? null : Number(exit.trim()), progress: lastProgress(stats), log: (stats || '').split('\n').filter((l) => l && !l.startsWith('{')).slice(-5).join('\n') };
+    const log = `${(await read('nuclei.log')) || ''}\n${stats || ''}`.split('\n').filter((l) => l.trim() && !l.startsWith('{')).slice(-8).join('\n');
+    return { done: exit !== null, exitCode: exit === null ? null : Number(exit.trim()), progress: lastProgress(stats), log: log.slice(-1500) };
   },
 
   async results(scan) {
@@ -101,7 +106,7 @@ export const sandboxRunner = {
   async confirm(scan, args) {
     const sbx = await open(scan);
     const DIR = dirOf(sbx);
-    await sh(sbx, `cd ${DIR} && rm -f confirm.jsonl && ${commandLine('./nuclei', args)} > /dev/null 2>&1; true`, 150_000);
+    await sh(sbx, `cd ${DIR} && rm -f confirm.jsonl && ${commandLine('./nuclei', [...args, '-r', 'resolvers.txt', '-sr'])} > /dev/null 2>&1; true`, 150_000);
     return (await sbx.readFileToBuffer({ path: `${DIR}/confirm.jsonl` }).catch(() => null))?.toString('utf8') || '';
   },
 

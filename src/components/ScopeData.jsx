@@ -20,7 +20,8 @@ export default function ScopeData({ scan }) {
           <Row label="Scope">{scan.plan?.scope || `${scan.host} only`}</Row>
           {scan.plan?.objective && <Row label="Plan">{scan.plan.objective}</Row>}
           {scan.plan?.limits?.length > 0 && <Row label="Limits">{scan.plan.limits.join(' ')}</Row>}
-          <Row label="Scanner">{job.failed ? `Nuclei could not run: ${job.lastError}` : job.version ? `Nuclei ${job.version.replace(/^version:?\s*/i, '')} in ${job.where}${job.timedOut ? ', stopped at the time limit' : ''}` : 'Not started'}</Row>
+          <Row label="Scanner">{job.failed ? `Nuclei could not run: ${job.lastError}` : job.unreachable ? 'Nuclei ran but could not reach the site; findings come from the built-in checks.' : job.version ? `Nuclei ${job.version.replace(/^version:?\s*/i, '')} in ${job.where}${job.timedOut ? ', stopped at the time limit' : ''}` : 'Not started'}</Row>
+          {job.progress && <Row label="Requests">{`${job.progress.requests} sent, ${job.progress.errors || 0} failed, ${job.progress.matched} matched`}</Row>}
           {job.command && <Row label="Command"><code className="block break-all font-mono text-[11px] leading-relaxed text-muted">{job.command}</code></Row>}
           <Row label="Models">{Object.entries(scan.models || {}).map(([k, v]) => `${k}: ${v}`).join(' · ') || '-'}</Row>
         </dl>
