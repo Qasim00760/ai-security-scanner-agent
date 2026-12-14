@@ -34,7 +34,7 @@ async function open(scan, { create = false } = {}) {
 }
 
 async function sh(sbx, script, timeoutMs = 120_000) {
-  const done = await sbx.runCommand({ cmd: 'sh', args: ['-c', script], cwd: DIR, env: { HOME: DIR }, signal: AbortSignal.timeout(timeoutMs) });
+  const done = await sbx.runCommand({ cmd: 'sh', args: ['-c', script], cwd: '/vercel/sandbox', env: { HOME: DIR }, signal: AbortSignal.timeout(timeoutMs) });
   const out = (await done.stdout()) + (await done.stderr());
   return { code: done.exitCode, out };
 }
@@ -61,7 +61,6 @@ export const sandboxRunner = {
 
   async prepare(scan) {
     const sbx = await open(scan, { create: true });
-    await sbx.mkDir(DIR).catch(() => {});
     const { code, out } = await sh(sbx, SETUP, 200_000);
     if (code !== 0 || !/templates-ok/.test(out)) throw new Error(`Nuclei could not be installed in the sandbox: ${out.slice(-300)}`);
     return { version: (out.match(/version[^\n]*/i) || ['Nuclei'])[0].trim(), where: 'Vercel Sandbox' };
@@ -71,7 +70,7 @@ export const sandboxRunner = {
     const sbx = await open(scan);
     // From here on the sandbox can reach the verified host only.
     await sbx.updateNetworkPolicy({ allow: [scan.host], subnets: { deny: PRIVATE_CIDRS } });
-    await sh(sbx, 'rm -f out.jsonl stats.log exit.code nuclei.log', 20_000);
+    await sh(sbx, `cd ${DIR} && rm -f out.jsonl stats.log exit.code nuclei.log`, 20_000);
     // Detached: the scan keeps running after this request ends, and later requests read its files.
     const cmd = await sbx.runCommand({
       cmd: 'sh',

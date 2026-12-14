@@ -32,6 +32,7 @@ export const STEP_LABELS = {
 const TOUCHES_TARGET = new Set(['recon', 'prepare', 'scan', 'closer_look']);
 const MAX_RAW = 2_000_000;
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const event = (agent, text, kind = 'info') => ({ at: new Date().toISOString(), agent, text, kind });
 
 function withEvents(scan, ...events) {
@@ -99,7 +100,7 @@ const steps = {
     if (!scan.recon) {
       events.push(event('reconnaissance', `Collected DNS, headers, TLS and technology data. ${raw.technologies.length} technologies detected${raw.https.status ? `, home page answered ${raw.https.status}` : ''}.`));
     }
-    events.push(event('reconnaissance', `Passed on ${brief.worth_checking.length} areas worth checking and set aside ${brief.not_worth_checking.length}.`));
+    events.push(event('reconnaissance', `Passed on ${plural(brief.worth_checking.length, 'area')} worth checking and set aside ${brief.not_worth_checking.length}.`));
     const verdict = await orchestrator.review('recon', next);
     const rounds = (scan.reviews?.recon?.rounds || 0) + 1;
     const patch = { recon: raw, recon_brief: brief, models: { ...scan.models, reconnaissance: model } };
