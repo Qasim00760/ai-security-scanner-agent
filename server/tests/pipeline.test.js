@@ -179,6 +179,7 @@ test('the full assessment runs from a link to a finished report', async () => {
   const pdf = await call('GET', `/scans/${scan.id}/report.pdf`);
   assert.equal(pdf.status, 200);
   assert.equal(Buffer.from(pdf.body).subarray(0, 4).toString(), '%PDF');
+  if (process.env.DUMP_PDF) fs.writeFileSync(process.env.DUMP_PDF, Buffer.from(pdf.body));
   const raw = await call('GET', `/scans/${scan.id}/raw.json`);
   assert.equal(raw.body.nuclei_jsonl.length, 4);
 

@@ -47,8 +47,9 @@ if [ ! -x ./nuclei ]; then
   TAG=$(curl -sI https://github.com/projectdiscovery/nuclei/releases/latest | grep -i '^location:' | sed 's#.*/tag/##' | tr -d '\\r\\n')
   VER=\${TAG#v}
   curl -sSL -o nuclei.zip "https://github.com/projectdiscovery/nuclei/releases/download/\${TAG}/nuclei_\${VER}_linux_\${A}.zip"
-  command -v unzip >/dev/null 2>&1 || sudo dnf install -y -q unzip >/dev/null 2>&1
-  unzip -o -q nuclei.zip nuclei && rm -f nuclei.zip && chmod +x nuclei
+  command -v unzip >/dev/null 2>&1 || sudo dnf install -y -q unzip >/dev/null 2>&1 || true
+  if command -v unzip >/dev/null 2>&1; then unzip -o -q nuclei.zip nuclei; else python3 -c "import zipfile; zipfile.ZipFile('nuclei.zip').extract('nuclei')"; fi
+  rm -f nuclei.zip && chmod +x nuclei
 fi
 ./nuclei -version 2>&1 | grep -io 'version.*' | head -1
 ./nuclei -ut -silent >/dev/null 2>&1 || ./nuclei -ut >/dev/null 2>&1 || true
