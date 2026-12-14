@@ -37,5 +37,8 @@
     "react-router-dom": "^7.18.7",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.2"
+  },
+  "overrides": {
+    "htmlparser2": "^9.1.0"
   }
 }
