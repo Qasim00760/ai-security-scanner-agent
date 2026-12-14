@@ -6,7 +6,8 @@ import { Sandbox } from '@vercel/sandbox';
 import config from '../config.js';
 import { commandLine, lastProgress } from './shell.js';
 
-const DIR = '/vercel/sandbox/scan';
+// The scan folder sits inside the sandbox's own working directory, which depends on the image.
+const dirOf = (sbx) => `${(sbx.cwd || '/vercel/sandbox').replace(/\/$/, '')}/scan`;
 const PRIVATE_CIDRS = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '127.0.0.0/8', '169.254.0.0/16', '100.64.0.0/10', 'fc00::/7', 'fe80::/10'];
 
 function credentials() {
@@ -34,13 +35,13 @@ async function open(scan, { create = false } = {}) {
 }
 
 async function sh(sbx, script, timeoutMs = 120_000) {
-  const done = await sbx.runCommand({ cmd: 'sh', args: ['-c', script], cwd: '/vercel/sandbox', env: { HOME: DIR }, signal: AbortSignal.timeout(timeoutMs) });
+  const done = await sbx.runCommand({ cmd: 'sh', args: ['-c', script], env: { HOME: dirOf(sbx) }, signal: AbortSignal.timeout(timeoutMs) });
   const out = (await done.stdout()) + (await done.stderr());
   return { code: done.exitCode, out };
 }
 
 // Downloads the newest Nuclei release from its official GitHub page and the community templates.
-const SETUP = `set -e
+const setup = (DIR) => `set -e
 mkdir -p ${DIR} && cd ${DIR}
 if [ ! -x ./nuclei ]; then
   case "$(uname -m)" in x86_64) A=amd64;; aarch64) A=arm64;; *) A=amd64;; esac
@@ -61,8 +62,8 @@ export const sandboxRunner = {
 
   async prepare(scan) {
     const sbx = await open(scan, { create: true });
-    const { code, out } = await sh(sbx, SETUP, 200_000);
-    if (code !== 0 || !/templates-ok/.test(out)) throw new Error(`Nuclei could not be installed in the sandbox: ${out.slice(-300)}`);
+    const { code, out } = await sh(sbx, setup(dirOf(sbx)), 200_000);
+    if (code !== 0 || !/templates-ok/.test(out)) throw new Error(`Nuclei could not be installed in the sandbox (folder ${dirOf(sbx)}): ${out.slice(-300)}`);
     return { version: (out.match(/version[^\n]*/i) || ['Nuclei'])[0].trim(), where: 'Vercel Sandbox' };
   },
 
@@ -70,6 +71,7 @@ export const sandboxRunner = {
     const sbx = await open(scan);
     // From here on the sandbox can reach the verified host only.
     await sbx.updateNetworkPolicy({ allow: [scan.host], subnets: { deny: PRIVATE_CIDRS } });
+    const DIR = dirOf(sbx);
     await sh(sbx, `cd ${DIR} && rm -f out.jsonl stats.log exit.code nuclei.log`, 20_000);
     // Detached: the scan keeps running after this request ends, and later requests read its files.
     const cmd = await sbx.runCommand({
@@ -84,6 +86,7 @@ export const sandboxRunner = {
 
   async poll(scan) {
     const sbx = await open(scan);
+    const DIR = dirOf(sbx);
     const read = async (f) => (await sbx.readFileToBuffer({ path: `${DIR}/${f}` }).catch(() => null))?.toString('utf8') ?? null;
     const exit = await read('exit.code');
     const stats = await read('stats.log');
@@ -92,11 +95,12 @@ export const sandboxRunner = {
 
   async results(scan) {
     const sbx = await open(scan);
-    return (await sbx.readFileToBuffer({ path: `${DIR}/out.jsonl` }).catch(() => null))?.toString('utf8') || '';
+    return (await sbx.readFileToBuffer({ path: `${dirOf(sbx)}/out.jsonl` }).catch(() => null))?.toString('utf8') || '';
   },
 
   async confirm(scan, args) {
     const sbx = await open(scan);
+    const DIR = dirOf(sbx);
     await sh(sbx, `cd ${DIR} && rm -f confirm.jsonl && ${commandLine('./nuclei', args)} > /dev/null 2>&1; true`, 150_000);
     return (await sbx.readFileToBuffer({ path: `${DIR}/confirm.jsonl` }).catch(() => null))?.toString('utf8') || '';
   },
